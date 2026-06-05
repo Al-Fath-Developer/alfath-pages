@@ -76,7 +76,7 @@ async function main() {
       email: 'superadmin@ldk-alfath.id',
       passwordHash: await bcrypt.hash('Admin@1234', saltRounds),
       status: KaderStatus.ACTIVE,
-      jabatan: KaderJabatan.INTI,
+      jabatan: KaderJabatan.KETUA,
     },
   });
 
@@ -109,7 +109,7 @@ if (!existingSuperAdminRole) {
       email: 'ketua.informatika@ldk-alfath.id',
       passwordHash: await bcrypt.hash('Admin@1234', saltRounds),
       status: KaderStatus.ACTIVE,
-      jabatan: KaderJabatan.INTI,
+      jabatan: KaderJabatan.KETUA,
     },
   });
 
@@ -199,22 +199,24 @@ if (!existingSuperAdminRole) {
   // ===========================================================================
 
   const mutabaahItems = [
-    { name: 'Shalat Subuh Berjamaah', maxScore: 7, order: 1 },
-    { name: 'Shalat Dhuha', maxScore: 7, order: 2 },
-    { name: 'Tilawah Al-Quran (min. 1 halaman)', maxScore: 7, order: 3 },
-    { name: 'Shalat Tahajud', maxScore: 7, order: 4 },
-    { name: 'Dzikir Pagi & Petang', maxScore: 7, order: 5 },
-    { name: 'Puasa Sunnah (Senin/Kamis)', maxScore: 2, order: 6 },
-    { name: 'Sedekah', maxScore: 7, order: 7 },
+    { id: 'seed-mutabaah-1', name: 'Shalat Fardhu', maxScore: 7, order: 1 },
+    { id: 'seed-mutabaah-2', name: 'Shalat Berjamaah', maxScore: 7, order: 2 },
+    { id: 'seed-mutabaah-3', name: 'Tilawah Al-Quran', maxScore: 7, order: 3 },
+    { id: 'seed-mutabaah-4', name: 'Shalat Tahajud', maxScore: 7, order: 4 },
+    { id: 'seed-mutabaah-5', name: 'Shalat Dhuha', maxScore: 7, order: 5 },
+    { id: 'seed-mutabaah-6', name: 'Puasa Sunnah', maxScore: 2, order: 6 },
+    { id: 'seed-mutabaah-7', name: 'Al-Matsurat', maxScore: 7, order: 7 },
+    { id: 'seed-mutabaah-8', name: 'Al-Kahfi / Yasin', maxScore: 7, order: 8 },
+    { id: 'seed-mutabaah-9', name: 'Sedekah', maxScore: 7, order: 9 },
   ];
 
   await Promise.all(
     mutabaahItems.map((item) =>
       prisma.mutabaahTemplate.upsert({
-        where: { id: `seed-mutabaah-${item.order}` },
-        update: {},
+        where: { id: item.id },
+        update: { name: item.name, maxScore: item.maxScore, order: item.order },
         create: {
-          id: `seed-mutabaah-${item.order}`,
+          id: item.id,
           name: item.name,
           maxScore: item.maxScore,
           order: item.order,

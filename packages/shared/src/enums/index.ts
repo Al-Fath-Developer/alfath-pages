@@ -35,9 +35,12 @@ export enum KaderLevel {
 // ─── Jabatan Struktural (PRD v1.1 §2.4) ──────────────────────────────────────
 // Bukan role sistem — disimpan sebagai field di profil kader
 export enum KaderJabatan {
-  INTI = 'INTI',
+  KETUA = 'KETUA',
+  WAKIL_KETUA = 'WAKIL_KETUA',
+  SEKBEND = 'SEKBEND',
   KEPALA_BIDANG = 'KEPALA_BIDANG',
-  PIC_PROKER = 'PIC_PROKER',
+  WAKIL_KEPALA_BIDANG = 'WAKIL_KEPALA_BIDANG',
+  SEKBEND_BIDANG = 'SEKBEND_BIDANG',
   ANGGOTA = 'ANGGOTA',
 }
 
