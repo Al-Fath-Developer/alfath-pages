@@ -6,6 +6,5 @@
  */
 
 export { default as MotionReveal } from './MotionReveal';
-export { default as MotionSection } from './MotionSection';
 export { default as MotionStagger } from './MotionStagger';
 export { default as MotionStaggerItem } from './MotionStaggerItem';

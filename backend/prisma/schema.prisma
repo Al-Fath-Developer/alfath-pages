@@ -54,9 +54,12 @@ enum KaderLevelEnum {
 // Jabatan struktural — bukan role sistem, field di profil User
 // Menentukan siapa yang bisa buat event absensi (PRD v1.1 §2.4)
 enum KaderJabatan {
-  INTI
+  KETUA
+  WAKIL_KETUA
+  SEKBEND
   KEPALA_BIDANG
-  PIC_PROKER
+  WAKIL_KEPALA_BIDANG
+  SEKBEND_BIDANG
   ANGGOTA
 }
 
@@ -150,9 +153,13 @@ model User {
   passwordHash String      @map("password_hash")
   phone        String?
   avatarUrl    String?     @map("avatar_url")
-  nim          String?     @unique // Nomor Induk Mahasiswa
-  angkatan     Int?        // tahun masuk
-  status       KaderStatus @default(PENDING)
+  nim                String?    @unique // Nomor Induk Mahasiswa
+  jurusan            String?    // program studi
+  angkatan           Int?       // tahun masuk
+  currentMood        String?    @map("current_mood") // mood saat login (happy/okay/sick/sad/tired/frustrated/sleepy)
+  resetToken         String?    @map("reset_token")
+  resetTokenExpiresAt DateTime?  @map("reset_token_expires_at")
+  status             KaderStatus @default(PENDING)
   jabatan      KaderJabatan @default(ANGGOTA)
   deletedAt    DateTime?   @map("deleted_at") // soft delete
   createdAt    DateTime    @default(now()) @map("created_at")
@@ -180,6 +187,8 @@ model User {
   attendanceRecords   AttendanceRecord[]
   mutabaahEntries     MutabaahEntry[]
   activityScores      ActivityScore[]
+  penilaians          Penilaian[]
+  articleReads        ArticleRead[]
   approvedLevels      KaderLevel[]          @relation("LevelApprover")
 
   @@map("users")
@@ -196,7 +205,7 @@ model PublicUser {
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   // Relations
-  articles           Article[]           @relation("PublicArticleAuthor")
+  // articles — not yet used
   collabProjects     CollabProject[]     @relation("PublicCollabOwner")
   collabApplications CollabApplication[] @relation("PublicCollabApplicant")
 
@@ -247,6 +256,7 @@ model Faculty {
   articles         Article[]
   calendarEvents   CalendarEvent[]
   attendanceEvents AttendanceEvent[]
+  penilaians       Penilaian[]
 
   @@map("faculties")
 }
@@ -262,6 +272,9 @@ model Bidang {
   faculty      Faculty       @relation(fields: [facultyId], references: [id], onDelete: Cascade)
   kaderBidangs KaderBidang[]
   prokers      Proker[]
+  financeEntries FinanceEntry[]
+  calendarEvents  CalendarEvent[]
+  attendanceEvents AttendanceEvent[]
 
   @@unique([name, facultyId])
   @@map("bidangs")
@@ -378,6 +391,7 @@ model AttendanceEvent {
   title       String
   description String?
   facultyId   String                @map("faculty_id")
+  bidangId    String?               @map("bidang_id") // optional — null = UMUM
   createdBy   String                @map("created_by")
   eventDate   DateTime              @map("event_date")
   eventEndDate DateTime?            @map("event_end_date")
@@ -389,6 +403,7 @@ model AttendanceEvent {
   updatedAt   DateTime              @updatedAt @map("updated_at")
 
   faculty       Faculty             @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  bidang        Bidang?             @relation(fields: [bidangId], references: [id], onDelete: SetNull)
   creator       User                @relation("AttendanceEventCreator", fields: [createdBy], references: [id])
   records       AttendanceRecord[]
   calendarEvent CalendarEvent[]     @relation("AttendanceCalendar")
@@ -437,6 +452,8 @@ model MutabaahEntry {
   id            String   @id @default(cuid())
   userId        String   @map("user_id")
   weekStartDate DateTime @map("week_start_date") // selalu Senin
+  isHaid        Boolean  @default(false) @map("is_haid")
+  refleksi      String?  // JSON: { beban, halBaik, halBuruk, inginDiperbaiki, lebihBaik }
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
@@ -484,21 +501,58 @@ model ActivityScore {
 }
 
 // =============================================================================
+// PENILAIAN MVP (manual per bulan oleh INTI/Pengurus Bidang)
+// =============================================================================
+
+model Penilaian {
+  id          String   @id @default(cuid())
+  userId      String   @map("user_id")
+  periodMonth String   @map("period_month") // YYYY-MM
+  facultyId   String   @map("faculty_id")
+
+  kehadiran   Json     @default("[]") // [{ eventId, eventName, hadir }]
+  kontribusi  Json     @default("{}") // { diskusi, inisiatif, tugas, kerjasama, komunikasi }
+  kas         Boolean  @default(false)
+  komentar    String?   // catatan penilai untuk anggota ini
+
+  hadirScore      Float @default(0) @map("hadir_score")
+  kontribusiScore Float @default(0) @map("kontribusi_score")
+  kasScore        Float @default(0) @map("kas_score")
+  totalScore      Float @default(0) @map("total_score")
+  peringkat       Int?
+
+  isComplete  Boolean  @default(false) @map("is_complete")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  faculty Faculty @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, periodMonth])
+  @@map("penilaians")
+}
+
+// =============================================================================
 // PROKER & TASK (PRD v1.1 §2.7)
 // =============================================================================
 
 model Proker {
-  id          String         @id @default(cuid())
-  title       String
-  description String?
-  bidangId    String         @map("bidang_id")
-  facultyId   String         @map("faculty_id")
-  createdBy   String         @map("created_by")
-  startDate   DateTime       @map("start_date")
-  endDate     DateTime       @map("end_date")
-  status      ApprovalStatus @default(DRAFT)
-  createdAt   DateTime       @default(now()) @map("created_at")
-  updatedAt   DateTime       @updatedAt @map("updated_at")
+  id            String         @id @default(cuid())
+  title         String
+  description   String?
+  pic           String?        // penanggung jawab
+  jenisKegiatan String?        @map("jenis_kegiatan")
+  tempat        String?
+  dana          String?        // estimasi dana
+  detail        String?        // JSON: { latarBelakang, masalah, indikator[], dampak[], jadwal[], jenisPeserta }
+  bidangId      String         @map("bidang_id")
+  facultyId     String         @map("faculty_id")
+  createdBy     String         @map("created_by")
+  startDate     DateTime       @map("start_date")
+  endDate       DateTime       @map("end_date")
+  status        ApprovalStatus @default(DRAFT)
+  createdAt     DateTime       @default(now()) @map("created_at")
+  updatedAt     DateTime       @updatedAt @map("updated_at")
 
   bidang        Bidang          @relation(fields: [bidangId], references: [id], onDelete: Cascade)
   faculty       Faculty         @relation(fields: [facultyId], references: [id], onDelete: Cascade)
@@ -539,6 +593,7 @@ model Task {
 model FinanceEntry {
   id          String             @id @default(cuid())
   facultyId   String             @map("faculty_id")
+  bidangId    String?            @map("bidang_id")
   title       String
   description String?
   amount      Decimal            @db.Decimal(15, 2)
@@ -554,6 +609,7 @@ model FinanceEntry {
   updatedAt   DateTime           @updatedAt @map("updated_at")
 
   faculty   Faculty @relation(fields: [facultyId], references: [id], onDelete: Cascade)
+  bidang    Bidang? @relation(fields: [bidangId], references: [id], onDelete: SetNull)
   submitter User    @relation("FinanceSubmitter", fields: [submittedBy], references: [id])
   approver  User?   @relation("FinanceApprover", fields: [approvedBy], references: [id], onDelete: SetNull)
 
@@ -582,12 +638,27 @@ model Article {
   updatedAt   DateTime          @updatedAt @map("updated_at")
 
   // Relasi polymorphic — join manual di query layer
-  internalAuthor User?       @relation("ArticleAuthor", fields: [authorId], references: [id], map: "article_internal_author")
-  publicAuthor   PublicUser? @relation("PublicArticleAuthor", fields: [authorId], references: [id], map: "article_public_author")
+  internalAuthor User? @relation("ArticleAuthor", fields: [authorId], references: [id], map: "article_internal_author")
+  // publicAuthor — not yet used, FK constraint removed via migration
   reviewer       User?       @relation("ArticleReviewer", fields: [reviewedBy], references: [id], onDelete: SetNull)
   faculty        Faculty?    @relation(fields: [facultyId], references: [id], onDelete: SetNull)
+  reads          ArticleRead[]
 
   @@map("articles")
+}
+
+/// Tracking siapa sudah baca pengumuman
+model ArticleRead {
+  id        String   @id @default(cuid())
+  articleId String   @map("article_id")
+  userId    String   @map("user_id")
+  readAt    DateTime @default(now()) @map("read_at")
+
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([articleId, userId])
+  @@map("article_reads")
 }
 
 // =============================================================================
@@ -643,6 +714,7 @@ model CalendarEvent {
   eventType   CalendarEventType @map("event_type")
   scopeType   CalendarScopeType @map("scope_type") // GLOBAL atau FACULTY
   scopeId     String?           @map("scope_id")   // facultyId jika scope FACULTY
+  bidangId    String?           @map("bidang_id")  // nullable = agenda umum / untuk semua bidang
   createdBy   String            @map("created_by")
   eventDate   DateTime          @map("event_date")
   eventEndDate DateTime?        @map("event_end_date")
@@ -658,10 +730,11 @@ model CalendarEvent {
 
   creator          User              @relation("CalendarCreator", fields: [createdBy], references: [id])
   faculty          Faculty?          @relation(fields: [scopeId], references: [id], onDelete: SetNull)
+  bidang           Bidang?           @relation(fields: [bidangId], references: [id], onDelete: SetNull)
   mentoringSession MentoringSession? @relation("SessionCalendar", fields: [mentoringSessionId], references: [id], onDelete: SetNull)
-  task             Task?             @relation("TaskCalendar", fields: [taskId], references: [id], onDelete: SetNull)
-  proker           Proker?           @relation("ProkerCalendar", fields: [prokerId], references: [id], onDelete: SetNull)
-  attendanceEvent  AttendanceEvent?  @relation("AttendanceCalendar", fields: [attendanceEventId], references: [id], onDelete: SetNull)
+  task             Task?             @relation("TaskCalendar", fields: [taskId], references: [id], onDelete: Cascade)
+  proker           Proker?           @relation("ProkerCalendar", fields: [prokerId], references: [id], onDelete: Cascade)
+  attendanceEvent  AttendanceEvent?  @relation("AttendanceCalendar", fields: [attendanceEventId], references: [id], onDelete: Cascade)
 
   @@map("calendar_events")
 }

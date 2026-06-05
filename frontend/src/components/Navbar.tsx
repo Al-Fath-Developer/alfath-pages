@@ -6,10 +6,10 @@ import Link from 'next/link';
 
 const navLinks = [
   { label: 'Beranda', href: '/' },
-  { label: 'Tentang', href: '/tentang' },
-  { label: 'Artikel', href: '/artikel' },
-  { label: 'Collab', href: '/collab' },
-  { label: 'Event', href: '/event' },
+  { label: 'Tentang', href: '#tentang' },
+  { label: 'Artikel', href: '#' },
+  { label: 'Collab', href: '#' },
+  { label: 'Event', href: '#' },
 ];
 
 export default function Navbar() {

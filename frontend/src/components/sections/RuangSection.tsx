@@ -65,7 +65,7 @@ export default function RuangSection() {
               <p className="text-sm text-neutral-400 mb-6 max-w-xs">
                 Tulisan tentang iman, ilmu, dan kehidupan kampus — dari kader, untuk siapa saja.
               </p>
-              <Link href="/artikel" className="border border-white text-white text-sm font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-[#111] transition-all duration-300">
+              <Link href="#" className="border border-white text-white text-sm font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-[#111] transition-all duration-300">
                 Baca Artikel →
               </Link>
             </div>
@@ -87,7 +87,7 @@ export default function RuangSection() {
               <p className="text-sm text-neutral-400 mb-6 max-w-xs">
                 Proyek kolaboratif yang bisa kamu ikuti — atau mulai sendiri.
               </p>
-              <Link href="/collab" className="border border-white text-white text-sm font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-[#111] transition-all duration-300">
+              <Link href="#" className="border border-white text-white text-sm font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-[#111] transition-all duration-300">
                 Lihat Collab →
               </Link>
             </div>
@@ -182,7 +182,7 @@ export default function RuangSection() {
                             {event.isPast ? 'Selesai' : 'Terdekat'}
                           </span>
                         </div>
-                        <Link href="/event" className="border border-white text-white text-sm font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-[#111] transition-all duration-300 inline-block">
+                        <Link href="#" className="border border-white text-white text-sm font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-[#111] transition-all duration-300 inline-block">
                           Lihat Detail →
                         </Link>
                       </div>
@@ -262,7 +262,7 @@ export default function RuangSection() {
           {/* Lihat Semua */}
           <div className="flex justify-center mt-10">
             <Link
-              href="/event"
+              href="#"
               className="border-2 border-white text-white font-bold text-base px-10 py-4 rounded-lg hover:bg-white hover:text-[#0a0a0a] hover:scale-105 transition-all duration-300"
             >
               Lihat Semua Event →

@@ -5,20 +5,16 @@ import { InstagramIcon, YoutubeIcon, TwitterIcon } from '@/components/FooterIcon
 
 const kenaliKamiLinks = [
   { label: 'Beranda', href: '/' },
-  { label: 'Tentang', href: '/tentang' },
-  { label: 'Artikel', href: '/artikel' },
-  { label: 'Collab', href: '/collab' },
-  { label: 'Event', href: '/event' },
 ];
 
 const fakultasList = [
-  { label: 'FIF', href: '/fakultas/informatika' },
-  { label: 'FTE', href: '/fakultas/teknik-elektro' },
-  { label: 'FRI', href: '/fakultas/rekayasa-industri' },
-  { label: 'FEB', href: '/fakultas/ekonomi-bisnis' },
-  { label: 'FKS', href: '/fakultas/komunikasi-ilsos' },
-  { label: 'FIK', href: '/fakultas/industri-kreatif' },
-  { label: 'FIT', href: '/fakultas/ilmu-terapan' },
+  { label: 'FIF', href: '#' },
+  { label: 'FTE', href: '#' },
+  { label: 'FRI', href: '#' },
+  { label: 'FEB', href: '#' },
+  { label: 'FKS', href: '#' },
+  { label: 'FIK', href: '#' },
+  { label: 'FIT', href: '#' },
 ];
 
 /**

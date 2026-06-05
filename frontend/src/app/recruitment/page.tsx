@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import Navbar from '../../components/Navbar';
-import Footer from '../../components/Footer';
+import Footer from '@/components/sections/Footer';
 
 export default function RecruitmentPage() {
   return (
@@ -27,7 +27,7 @@ export default function RecruitmentPage() {
                 Kembali ke Beranda
               </Link>
               <Link
-                href="/kontak"
+                href="#"
                 className="border-2 border-[#C8102E] text-[#C8102E] hover:bg-[#C8102E] hover:text-white font-semibold px-6 py-3 rounded-full transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-[#C8102E] focus:ring-offset-2"
               >
                 Hubungi Kami

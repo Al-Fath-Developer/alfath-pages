@@ -10,6 +10,7 @@
   /* === Brand Primary === */
   --color-primary: #C8102E;
   --color-primary-dark: #8B0000;
+  --color-primary-darker: #c82b39;
   --color-primary-soft: #FCE9EC;
 
   /* === Cream / Putih Gading === */
@@ -125,4 +126,27 @@
 ::selection {
   background-color: var(--color-primary-soft);
   color: var(--color-primary-dark);
+}
+
+/* Sidebar scrollbar — clean & minimal */
+.sidebar-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.15);
+  border-radius: 9999px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 0.25);
+}
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.15) transparent;
 }

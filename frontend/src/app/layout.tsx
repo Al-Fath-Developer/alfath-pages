@@ -1,3 +1,4 @@
+import {AuthProvider} from "@/lib/auth-context";
 import type { Metadata } from "next";
 import { Plus_Jakarta_Sans, Scheherazade_New } from "next/font/google";
 import "./globals.css";
@@ -26,7 +27,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={`${plusJakartaSans.variable} ${scheherazadeNew.variable}`}>
-      <body className="antialiased">{children}</body>
+      <body className="antialiased">
+        <AuthProvider>
+          {children}
+        </AuthProvider>
+      </body>
     </html>
   );
 }

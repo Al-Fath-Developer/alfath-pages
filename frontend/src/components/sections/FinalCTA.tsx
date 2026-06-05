@@ -25,7 +25,7 @@ export default function FinalCTA() {
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link
-              href="/artikel"
+              href="#"
               className="inline-block bg-white text-primary font-bold px-8 py-4 rounded-md shadow-[0_4px_16px_rgba(0,0,0,0.15)] hover:shadow-[0_8px_32px_rgba(0,0,0,0.2)] hover:-translate-y-0.5 transition-all duration-300 text-sm tracking-wide"
             >
               Baca Artikel

@@ -92,7 +92,7 @@ export default function OverviewSection() {
         {/* CTA */}
         <MotionReveal className="text-center mt-12">
           <Link
-            href="/tentang"
+            href="#"
             className="inline-block border-2 border-primary text-primary font-bold text-sm px-8 py-3 rounded-lg hover:bg-primary hover:text-white hover:scale-105 transition-all duration-300"
           >
             Selengkapnya Tentang Kami →

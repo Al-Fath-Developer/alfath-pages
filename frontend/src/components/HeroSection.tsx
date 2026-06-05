@@ -72,7 +72,7 @@ export default function HeroSection() {
 
         <MotionStaggerItem variants={fadeUp}>
           <motion.a
-            href="/tentang"
+            href="#tentang"
             whileHover={scaleHover.hover}
             whileTap={scaleHover.tap}
             className="inline-flex items-center gap-2 font-semibold px-7 py-3.5 rounded-md bg-primary text-white hover:bg-primary-dark transition-colors text-sm tracking-wide"
